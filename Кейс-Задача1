@@ -1,0 +1,22 @@
+'''Дан одномерный массив А размерности N. Найти сумму отрицательных элементов, расположенных между максимальным и минимальным.'''
+
+import random
+
+N = int(input("Укажите размер массива N: "))
+A = [random.randint(-50, 50) for _ in range(N)]
+print("Исходный массив А:", A)
+
+idx_min = A.index(min(A))
+idx_max = A.index(max(A))
+print(f"Минимум: {min(A)} (индекс {idx_min})")
+print(f"Максимум: {max(A)} (индекс {idx_max})")
+
+start = min(idx_min, idx_max) + 1
+end = max(idx_min, idx_max)
+
+sum_neg = 0
+for i in range(start, end):
+    if A[i] < 0:
+        sum_neg += A[i]
+
+print("Сумма отрицательных элементов между ними:", sum_neg)
