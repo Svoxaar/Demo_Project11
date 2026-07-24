@@ -1,0 +1,61 @@
+'''Написать тестовую программу, которая демонстрирует работу методов базового и производного классов.'''
+class BankAccount:
+
+  def __init__(self, account_number: str, company: str, balance: float):
+    self.account_number = account_number
+    self.company = company
+    self.balance = balance
+
+  def apply_monthly_maintenance(self) -> float:
+    # Списание комиссии за обслуживание
+    fee = 1500.0
+    self.balance -= fee
+    return self.balance
+
+  def get_statement(self) -> str:
+    return f"Счет {self.account_number} ({self.company}): баланс {self.balance:,.2f} руб."
+
+
+class SavingsAccount(BankAccount):
+
+  def __init__(
+      self,
+      account_number: str,
+      company: str,
+      balance: float,
+      interest_rate: float,
+  ):
+    super().__init__(account_number, company, balance)
+    self.interest_rate = interest_rate  # Процентная ставка, например, 0.12 (12%)
+
+  def apply_monthly_maintenance(self) -> float:
+    # Переопределение: вместо комиссии начисляются проценты
+    interest_earned = (self.balance * self.interest_rate) / 12
+    self.balance += interest_earned
+    return self.balance
+
+  def get_statement(self) -> str:
+    # Переопределение для отображения процентной ставки
+    return (
+        f"Депозит {self.account_number} ({self.company}): "
+        f"баланс {self.balance:,.2f} руб. (ставка {self.interest_rate * 100}%)"
+    )
+
+
+# Демонстрация работы бизнес-логики
+corporate_checking = BankAccount("40702810881", "ООО 'Альфа'", 420000.0)
+corporate_deposit = SavingsAccount("40703810276", "ООО 'Сбербанк'", 3450000.0, 0.12)
+
+# Состояние до закрытия периода
+print("--- До расчета периода ---")
+print(corporate_checking.get_statement())
+print(corporate_deposit.get_statement())
+
+# Применение ежемесячных операций
+corporate_checking.apply_monthly_maintenance()
+corporate_deposit.apply_monthly_maintenance()
+
+# Состояние после закрытия периода
+print("\n--- После закрытия месяца ---")
+print(corporate_checking.get_statement())
+print(corporate_deposit.get_statement())
