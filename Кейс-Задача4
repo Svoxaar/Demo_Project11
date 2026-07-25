@@ -1,0 +1,64 @@
+import sqlite3
+
+def init_db():
+    conn = sqlite3.connect('library.db')
+    cursor = conn.cursor()
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS books (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            author TEXT NOT NULL,
+            year INTEGER,
+            price REAL
+        )
+    ''')
+    
+    # Проверяем, пустая ли база, чтобы не дублировать авторов при каждом запуске
+    cursor.execute("SELECT COUNT(*) FROM books")
+    if cursor.fetchone()[0] == 0:
+        initial_books = [
+            ("1984", "Джордж Оруэлл", 1949, 450.0),
+            ("Мастер и Маргарита", "Михаил Булгаков", 1967, 520.0),
+            ("Преступление и наказание", "Фёдор Достоевский", 1866, 380.0),
+            ("Три товарища", "Эрих Мария Ремарк", 1936, 490.0),
+            ("Маленький принц", "Антуан де Сент-Экзюпери", 1943, 300.0)
+        ]
+        cursor.executemany('''
+            INSERT INTO books (title, author, year, price)
+            VALUES (?, ?, ?, ?)
+        ''', initial_books)
+        conn.commit()
+    conn.close()
+
+def show_books():
+    conn = sqlite3.connect('library.db')
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM books")
+    books = cursor.fetchall()
+    conn.close()
+    
+    print("\n" + "="*81)
+    print(f"{'ID':<4} | {'Название':<25} | {'Автор':<20} | {'Год':<5} | {'Цена':<6}")
+    print("="*81)
+    for b in books:
+        print(f"{b[0]:<4} | {b[1]:<25} | {b[2]:<20} | {b[3]:<5} | {b[4]:<6} руб.")
+    print("="*81)
+
+def main():
+    init_db()
+    while True:
+        print("\n=== ГЛАВНОЕ МЕНЮ ===")
+        print("1. Открыть список книг и авторов")
+        print("2. Выйти из программы")
+        
+        choice = input("Выберите действие (1-2): ").strip()
+        if choice == "1":
+            show_books()
+        elif choice == "2":
+            print("Программа завершена.")
+            break
+        else:
+            print("Неверный ввод. Попробуйте снова.")
+
+if __name__ == "__main__":
+    main()
